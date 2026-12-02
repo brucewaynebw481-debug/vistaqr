@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Portal — VistaQR Smart AR Restaurant Menu</title>
+  <meta name="description" content="Restaurant owner dashboard to upload 3D .glb dishes or 2D dish photos (auto-converted to 3D AR Frames), track live QR scans, and print A5 Table Tents & Coaster Cards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script src="/js/qrcode-gen.js"></script>
+</head>
+<body>
+
+  <!-- Dedicated Owner / Admin Header -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-seal">V</div>
+        <div>
+          <strong>VistaQR Owner Portal</strong>
+          <span>Restaurant Admin &bull; AR Code Manager</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <a href="/" target="_blank" class="btn btn-ghost btn-sm" id="btn-open-customer">Open Customer View &rarr;</a>
+        <button class="btn btn-ghost btn-sm" id="btn-logout" style="display: none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PIN Login Gate -->
+  <section class="login-shell" id="login-view">
+    <div class="login-card">
+      <span class="eyebrow">Restaurant Owner Access</span>
+      <h1 style="font-family: var(--font-display); font-size: 2.1rem; margin: 4px 0 8px;">Sign In to Owner Portal</h1>
+      <p style="font-size: 0.88rem; color: var(--ink-muted); margin: 0 0 22px;">
+        Upload 3D `.glb` dishes or 2D dish photos (auto-converted to 3D AR Frames), track real QR scans, and print Smart Menu Cards.
+      </p>
+      <form id="login-form">
+        <div class="field" style="text-align: left; margin-bottom: 14px;">
+          <label for="pin-input">Owner PIN</label>
+          <input type="password" id="pin-input" placeholder="Enter PIN (default: 2026)" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; padding: 12px;">Unlock Owner Dashboard</button>
+        <p id="login-error" style="display: none; color: #FCA5A5; font-size: 0.82rem; margin: 10px 0 0;"></p>
+      </form>
+      <p style="font-size: 0.76rem; color: var(--ink-dim); margin: 18px 0 0;">
+        Demo PIN: <strong style="color: var(--gold-bright);">2026</strong> (configurable via <code>ADMIN_PIN</code>)
+      </p>
+    </div>
+  </section>
+
+  <!-- Authenticated Owner Dashboard -->
+  <main class="wrap admin-main" id="dashboard-view" style="display: none;">
+
+    <!-- Live Analytics Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-tile">
+        <strong id="kpi-dishes">0</strong>
+        <span>Active AR Dishes</span>
+      </div>
+      <div class="kpi-tile">
+        <strong id="kpi-scans">0</strong>
+        <span>Real Customer QR Scans</span>
+      </div>
+      <div class="kpi-tile">
+        <strong id="kpi-ar">0</strong>
+        <span>Real AR Table Launches</span>
+      </div>
+      <div class="kpi-tile" style="display: flex; flex-direction: column; justify-content: center; gap: 8px;">
+        <button class="btn btn-emerald btn-sm" id="btn-export-csv">Download Analytics CSV</button>
+        <button class="btn btn-ghost btn-sm" id="btn-refresh-stats">Refresh Live Counts</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+
+      <!-- Left Column: Upload Dish + Restaurant Branding -->
+      <div style="display: grid; gap: 22px;">
+
+        <!-- Upload Dish (3D .GLB OR 2D Photo -> Auto 3D AR Frame!) -->
+        <section class="box">
+          <span class="eyebrow">Real Server Upload</span>
+          <h2>Add Dish (3D Model or Photo)</h2>
+          <p style="font-size: 0.84rem; color: var(--ink-muted); margin: 0 0 14px;">
+            Upload a <strong>.glb 3D scan</strong> OR any normal <strong>.jpg / .png dish photo</strong>—our server automatically turns 2D photos into a real <strong>3D Gold-Framed AR Standee</strong> that works on every customer phone!
+          </p>
+
+          <form id="add-dish-form">
+            <div class="dropzone" id="file-dropzone">
+              <input type="file" id="dish-file" accept=".glb,.jpg,.jpeg,.png" style="display: none;" />
+              <strong style="display: block;">Click or drop a `.glb` 3D scan OR `.jpg` / `.png` photo</strong>
+              <span id="file-picked-label" style="font-size: 0.8rem; color: var(--ink-dim);">Max 15 MB &bull; Photos auto-convert to 3D AR Frame (.glb)</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-name-en">Dish Name (English)</label>
+                <input type="text" id="f-name-en" placeholder="e.g., Pistachio Kunafa" required />
+              </div>
+              <div class="field">
+                <label for="f-name-ur">Urdu Name (Optional)</label>
+                <input type="text" id="f-name-ur" class="urdu" placeholder="پستہ کنافہ" />
+              </div>
+              <div class="field">
+                <label for="f-price">Price (PKR)</label>
+                <input type="number" id="f-price" value="1150" min="50" required />
+              </div>
+              <div class="field">
+                <label for="f-category">Category</label>
+                <select id="f-category">
+                  <option value="Mains">Mains</option>
+                  <option value="Desserts" selected>Desserts</option>
+                  <option value="Drinks">Drinks</option>
+                  <option value="Specials">Chef Specials</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-scale">Portion Size Label</label>
+                <input type="text" id="f-scale" value="20 × 20 cm" />
+              </div>
+              <div class="field">
+                <label for="f-badge">Highlight Badge</label>
+                <input type="text" id="f-badge" value="Chef Special" />
+              </div>
+              <div class="field full">
+                <label for="f-desc">Short Description</label>
+                <textarea id="f-desc" rows="2" placeholder="Crispy toasted kataifi pastry layered with warm pistachio cream and sweet syrup."></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-gold" id="btn-publish-dish" style="width: 100%; margin-top: 14px;">
+              + Upload &amp; Publish Live AR Dish
+            </button>
+          </form>
+        </section>
+
+        <!-- Restaurant Branding -->
+        <section class="box">
+          <span class="eyebrow">Cafe Identity</span>
+          <h2>Restaurant Branding</h2>
+          <form id="venue-form" class="form-grid">
+            <div class="field">
+              <label for="v-name">Restaurant Name</label>
+              <input type="text" id="v-name" required />
+            </div>
+            <div class="field">
+              <label for="v-city">Area / City</label>
+              <input type="text" id="v-city" required />
+            </div>
+            <div class="field full">
+              <label for="v-tagline">Menu Card Subtitle</label>
+              <input type="text" id="v-tagline" />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-ghost btn-sm">Save Restaurant Info</button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Manage Dishes + Printable Physical Menu Cards -->
+      <div style="display: grid; gap: 22px;">
+
+        <!-- Live Dish & QR Manager -->
+        <section class="box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <span class="eyebrow">Database Catalog</span>
+              <h2 style="margin: 0;">Live Dishes &amp; Short QR Links</h2>
+            </div>
+          </div>
+          <div class="manage-list" id="manage-dishes-list"></div>
+        </section>
+
+        <!-- Printable Physical Smart AR Menu Cards (A5 Table Tent + Square Coasters) -->
+        <section class="box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <span class="eyebrow">Segment 12 Physical Prototype</span>
+              <h2 style="margin: 0;">Print Smart AR Menu Cards</h2>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <div class="print-tabs">
+                <button class="print-tab active" data-fmt="tent">A5 Table Tent</button>
+                <button class="print-tab" data-fmt="coaster">Square Coasters</button>
+              </div>
+              <button class="btn btn-gold btn-sm" id="btn-print-cards">Print / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label for="qr-origin-input">Public HTTPS Domain Encoded in QRs (auto-detected)</label>
+            <input type="url" id="qr-origin-input" />
+          </div>
+          <div id="admin-local-warn" style="display:none; margin-top:8px; padding:10px 12px; border-radius:10px; background:var(--gold-soft); border:1px solid var(--gold); color:var(--gold-bright); font-size:0.78rem;"></div>
+
+          <div id="printable-card-area"></div>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

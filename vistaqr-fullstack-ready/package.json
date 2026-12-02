@@ -1,0 +1,15 @@
+{
+  "name": "vistaqr-fullstack",
+  "version": "2.0.0",
+  "description": "VistaQR Full-Stack Restaurant Smart AR Menu Cards — Separate Owner Portal (/admin) & Customer AR Viewer (/c/:id) with Automatic 2D Photo-to-3D AR Frame Engine",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "tunnel": "npx --yes localtunnel --port 5000"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

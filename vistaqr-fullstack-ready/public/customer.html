@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VistaQR — Smart AR Restaurant Menu</title>
+  <meta name="description" content="Inspect restaurant dishes life-size on your table in interactive 3D and Augmented Reality. App-free on iPhone and Android." />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0C0F14" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+  <!-- Dedicated Customer Header (Zero Admin Clutter!) -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-seal">V</div>
+        <div>
+          <strong id="venue-name">Brew &amp; Bite</strong>
+          <span id="venue-city">Gulberg III, Lahore</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button class="btn btn-ghost btn-sm" id="btn-theme" aria-label="Switch Light or Dark Theme">Light Mode</button>
+        <button class="btn btn-gold btn-sm" id="btn-lang" aria-label="Switch Urdu or English">اردو / EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap customer-main">
+    <div class="customer-grid">
+
+      <!-- Left: Distraction-Free Spotlight 3D & AR Dish Stage -->
+      <div class="ar-stage-card">
+        <div class="ar-canvas">
+          <div class="stage-pills">
+            <span class="pill-gold" id="dish-badge">Bestseller</span>
+            <span class="pill-scale" id="dish-scale">25 &times; 25 cm &bull; 1:1</span>
+          </div>
+
+          <model-viewer
+            id="ar-model"
+            src="/models/signature-smash-burger.glb"
+            alt="Interactive 3D Restaurant Dish"
+            camera-controls
+            auto-rotate
+            auto-rotate-delay="0"
+            rotation-per-second="20deg"
+            shadow-intensity="1.15"
+            exposure="1.12"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            ar-scale="fixed"
+            touch-action="pan-y"
+          >
+            <button slot="ar-button" class="ar-slot-cta" id="btn-ar-native">
+              View Dish on Table (AR)
+            </button>
+          </model-viewer>
+        </div>
+
+        <div class="stage-bar">
+          <span>Drag to rotate 360&deg; &bull; Pinch to zoom</span>
+          <button class="btn btn-ghost btn-sm" id="btn-reset-cam">Reset Angle</button>
+        </div>
+      </div>
+
+      <!-- Right: Scanned Dish Details + Compact Restaurant Menu Strip -->
+      <section class="dish-card-panel">
+        <span class="eyebrow" id="dish-cat">Smart AR Menu Card</span>
+        <h1 class="dish-title" id="dish-title">Loading Dish…</h1>
+
+        <div class="dish-price-bar">
+          <div id="dish-urdu" class="urdu" style="color: var(--gold-bright); font-size: 1.05rem;"></div>
+          <div class="dish-price" id="dish-price">PKR 0</div>
+        </div>
+
+        <p class="dish-desc" id="dish-desc"></p>
+
+        <button class="btn btn-emerald" id="btn-launch-ar" style="width: 100%; padding: 13px 20px; font-size: 0.96rem;">
+          View Dish Life-Size on Table (AR)
+        </button>
+
+        <div style="margin-top: 22px;">
+          <span class="eyebrow" id="strip-heading">Explore Restaurant Menu in 3D</span>
+          <div class="menu-strip" id="menu-strip"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module" src="/js/customer.js"></script>
+</body>
+</html>

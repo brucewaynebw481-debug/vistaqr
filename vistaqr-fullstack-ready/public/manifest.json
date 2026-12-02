@@ -1,0 +1,9 @@
+{
+  "name": "VistaQR — Smart AR Restaurant Menu",
+  "short_name": "VistaQR AR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0C0F14",
+  "theme_color": "#D6A44B",
+  "description": "Scan any restaurant menu card QR code to view dishes life-size on your table in Augmented Reality."
+}
